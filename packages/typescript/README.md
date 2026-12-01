@@ -60,7 +60,7 @@ adopt a reviewed SDK release through their normal dependency updates.
 
 ## Package distribution
 
-`@speleodb/api` follows the same live-source workspace and container projection
+`@speleodb/api` uses the same live-source integration
 as the map packages below. Standalone apps pin an exact npm release; the root
 override resolves its local checkout. API publication is a separate release
 gate: before the first registry release, validate local source integration and
@@ -135,15 +135,13 @@ web devcontainer's `/workspace` host bind mount.
 
 The web application retains its independent Bun environment at `/app`. Root
 Compose selects the automatic `.devcontainer/install-web-packages.mjs` overlay.
-It projects the canonical web manifest and local package manifests into the
-shared cache volume at `/monorepo-python-build-cache/web-packages`, installs
-from the root-owned `.devcontainer/web-packages.lock`, and links the packages'
-live source and assets. The existing Linux JavaScript dependency volume remains
-separate from host modules. Bun `file:` installs copy packages, so the
-projection uses Bun workspace links. An OS lock serializes installation and
-publication across setup, editor lifecycle, and webserver processes. All
-services mount both the projection cache and dependency volume at the same
-paths; correct links are preserved across repeated startup.
+It installs the frozen `apps/web/bun.lock` graph using the web manifest and Bun
+configuration, then makes the local API and map sources and assets available to
+web. Web tools see the same Linux dependencies at `/app/node_modules` and
+`/workspace/apps/web/node_modules`. The installer prunes the cached web install
+against its lockfile and moves obsolete package directories in the shared volume
+to `*.before-workspace-*` backups. Mobile dependencies are installed by the
+host workspace.
 
 Vite, Vitest, TypeScript and ESLint consume package TypeScript source in both
 standalone and local installations. Packages export source and source types by
@@ -156,19 +154,12 @@ Editors and CLI checks see the same types. Local-package flags only validate the
 workspace graph: installed mobile packages and viewer-to-core resolution must
 resolve to the real local checkout; copied source is rejected in local mode.
 
-After dependency manifests change, refresh the root web integration lock inside
-the existing application container and review its diff:
-
-```bash
-docker exec -u dev-user -w /app speleodb-monorepo-django \
-  bun /workspace/.devcontainer/install-web-packages.mjs --refresh-lock
-```
-
-Normal startup uses the frozen lock and rejects stale manifest inputs. Package
-source edits do not change that lock. The overlay never modifies canonical web
-manifests or locks. Refresh the root workspace lock with `bun run lock`, then
-install with `bun ci`; child standalone locks are resolved in isolation from the
-parent workspace.
+When the web dependencies change, resolve `apps/web/bun.lock` by running
+`bun run lock` from `apps/web` in the monorepo and review that lock's diff.
+Normal web startup installs the frozen lock. Edits to the checked-out package
+sources are visible without resolving dependencies. For the separate host
+integration workspace, refresh the root lock with `bun run lock` at the root
+and install with `bun ci`.
 
 Bun is pinned by `.bun-version` and runs package scripts and their executable
 children through `[run] bun = true`. Retain Vitest (`bun run test`) instead of

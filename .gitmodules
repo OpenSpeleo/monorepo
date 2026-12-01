@@ -1,3 +1,7 @@
+# --------------------------------------------------------------------------- #
+# Main Applications
+# --------------------------------------------------------------------------- #
+
 [submodule "apps/ariane_plugin"]
 	path = apps/ariane_plugin
 	url = ../SpeleoDB-Ariane-Plugin.git
@@ -17,6 +21,11 @@
 	path = apps/web
 	url = ../SpeleoDB.git
 	branch = master
+
+# --------------------------------------------------------------------------- #
+# Python Libraries
+# --------------------------------------------------------------------------- #
+
 [submodule "packages/python/ariane_lib"]
 	path = packages/python/ariane_lib
 	url = ../pytool_ariane_lib.git
@@ -52,15 +61,28 @@
 	url = ../pytool_stalagmight_lib.git
 	branch = master
 
+# --------------------------------------------------------------------------- #
+# Rust Libraries
+# --------------------------------------------------------------------------- #
+
 [submodule "packages/rust/compass_data"]
 	path = packages/rust/compass_data
 	url = https://github.com/zheylmun/compass_data.git
 	branch = main
 
+[submodule "packages/rust/mnemo-lib-rs"]
+	path = packages/rust/mnemo-lib-rs
+	url = ../mnemo-lib-rs.git
+	branch = master
+
 [submodule "packages/rust/speleodb-api"]
 	path = packages/rust/speleodb-api
 	url = ../speleodb-api-rs.git
 	branch = master
+
+# --------------------------------------------------------------------------- #
+# TypeScript Libraries
+# --------------------------------------------------------------------------- #
 
 [submodule "packages/typescript/api"]
 	path = packages/typescript/api
@@ -76,6 +98,10 @@
 	path = packages/typescript/map-viewer
 	url = ../SpeleoDB-TS-MapViewer.git
 	branch = master
+
+# --------------------------------------------------------------------------- #
+# Utilities
+# --------------------------------------------------------------------------- #
 
 [submodule "utilities/git-backup-cronjob"]
 	path = utilities/git-backup-cronjob

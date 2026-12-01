@@ -19,9 +19,6 @@ override-dependencies = [
     { package = { name = "django-js-reverse" }, dependencies = [
         "django>=5.2,<6.2",
     ] },
-    { package = { name = "deepdiff", version = "9.1.0" }, dependencies = [
-        "cachebox>=6.2.10,<7",
-    ] },
 ]
 
 [tool.uv.sources]

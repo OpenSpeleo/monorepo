@@ -96,19 +96,16 @@ fork, update the commit in the root archive URL and regenerate the integration
 lock. For checkouts using the former external dependency cache, run
 `bun run install:local` once: it preserves old dependency links and standalone
 package copies as ignored backups and runs the same native `bun ci`. Subsequent
-installs use `bun ci`. Standalone manifests stay unchanged. The web devcontainer
-installs the same full workspace graph from root `bun.lock`, including mobile
-dependencies, in its Linux cache. It uses the same temporary manifest projection
-as the root lock writer and Bun's isolated linker. Web's dependency links are
-published through its existing named volume at `/app` and `/workspace/apps/web`;
-shared TypeScript sources stay live. Previous hoisted package directories are
-preserved as `*.before-workspace-*` backups in that volume. There is no separate
-container lock to refresh: update root `bun.lock` with `bun run lock` after
-dependency changes. Workspace lifecycle scripts are omitted from the
-dependency-only cache; web's postinstall, if present, runs from `/app` after
-publication. Mobile native patch/build scripts are not run. Container validation
-uses an isolated source snapshot; never install Linux mobile/package modules
-into the host bind mount. The root Python project uses editable library sources
+installs use `bun ci`. The web devcontainer runs a frozen install using
+`apps/web/package.json`, `apps/web/bun.lock`, and the web Bun configuration.
+Changes to the mobile manifest or root integration lock cannot block web
+startup. The named Linux dependency volume is mounted at both
+`/app/node_modules` and `/workspace/apps/web/node_modules`. Web consumes the
+checked-out TypeScript API and map package sources for local development.
+Refresh the web lock with `bun run lock` from `apps/web` when its dependencies
+change.
+
+The root Python project uses editable library sources
 and a virtual web dependency; it is not a uv workspace. The integration
 environment includes `stalagmight_lib[test]` and the Rust/Python correction
 library at `packages/python/cave-closure` as editable sources. Running
@@ -142,8 +139,8 @@ shared dependencies, so the root lock consistently records workspace references.
 Canonical app manifests and standalone app locks retain exact npm versions. Root
 `postinstall` runs this same lock writer after native `bun install`, including
 installs launched from an app directory; it does not freeze installs or change
-their dependency layout. Child locks remain independent; the container consumes
-the root lock. Run `bun ci` afterward when installed dependencies need updating.
+their dependency layout. Run `bun ci` on the host when the installed root
+workspace dependencies need updating.
 
 Use `bun run lock` to update only the root lock. Raw
 `bun install --lockfile-only` skips lifecycle scripts and writes the version
@@ -154,6 +151,10 @@ Run `bun run lock` afterward if either was used. The
 explicitly, including when invoked with `--ignore-scripts`.
 
 Copy application `.env.dist` templates only when their local files are missing.
+The devcontainer setup job generates a missing OIDC signing key in
+`apps/web/.env` and reuses it on subsequent starts. For manual configuration,
+see the
+[OIDC signing key guide](apps/web/docs/sign-in-with-speleodb.md#configure-the-provider-signing-key).
 Preserve existing environment files. Follow each child's README and `AGENTS.md`
 for application commands and toolchains.
 
@@ -208,6 +209,21 @@ installed, and there is no child test or build dispatcher.
 Open the monorepo root in the editor and use `.devcontainer/devcontainer.json`.
 It combines `apps/web/local.yml` with `.devcontainer/compose.override.yml`.
 Initialize submodules on the host before opening the container.
+
+In VS Code, install the recommended **Dev Containers** extension
+(`ms-vscode-remote.remote-containers`), then run **Dev Containers: Reopen in
+Container** from the Command Palette. Zed's native devcontainer support also
+uses this Compose configuration.
+
+The **Codium Devcontainer** extension (`DDorch.codium-devcontainer`) is
+[incompatible with this stack](https://github.com/DDorch/codium-devcontainer#limitations):
+it ignores `dockerComposeFile` and converts `postCreateCommand` into a
+Dockerfile `RUN` instruction. This fails with
+`setup.sh: No such file or directory` because the workspace is mounted only at
+runtime. If the build log mentions `Dockerfile.codium-temp`, use a
+Compose-capable editor integration as described above. Keep `postCreateCommand`
+as a runtime lifecycle command; setup requires the mounted sources, dependency
+volumes, and Compose services.
 
 The workspace mounts at `/workspace`, and the web application mounts at `/app`.
 The container uses `/opt/speleodb-venv`, live shared Python sources, and

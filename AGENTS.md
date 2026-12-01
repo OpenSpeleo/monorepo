@@ -262,9 +262,9 @@ JavaScript workspaces, including web, mobile, and the TypeScript packages, into
 one consistent dependency tree. Root overrides resolve shared packages to live
 local workspaces. Never publish host `node_modules` links to an external
 projected workspace: subsequent native installs can invalidate those links. Root
-Compose retains `.devcontainer/install-web-packages.mjs` for its separate Linux
-dependency volume; it consumes root `bun.lock` through the same full-workspace
-manifest projection as the root lock writer, while using live local sources.
+Compose installs the web dependencies from `apps/web/package.json` and
+`apps/web/bun.lock` in its Linux dependency volume. Keep the API and map
+package sources live in that environment.
 
 Bun is the package manager and JavaScript runtime. Keep `.bun-version`,
 `packageManager`, and `engines.bun` aligned at the exact declared version in the
@@ -284,11 +284,8 @@ Maintain all relevant locks:
 
 - root `bun.lock` for integration;
 - `apps/mobile/bun.lock` for standalone mobile;
-- `apps/web/bun.lock` for standalone web;
+- `apps/web/bun.lock` for standalone web and the web devcontainer;
 - each TypeScript package's `bun.lock` for independent checks.
-
-The devcontainer also consumes root `bun.lock`; do not add a separate container
-lock.
 
 Standalone installs use `test -s bun.lock && bun install --frozen-lockfile`.
 Root installs use `bun ci` against the canonical workspace manifests and frozen
@@ -321,21 +318,19 @@ includes web, mobile, and TypeScript packages, and leaves child locks, installed
 dependencies untouched. Mobile's lock hook uses its isolated standalone lock
 checker. Review approved `trustedDependencies` when changing the graph.
 
-Web uses its pinned Bun runtime from `/app` in the existing container. The
-container installer consumes root `bun.lock` with the same manifest projection
-as the root lock writer, including mobile and package development dependencies.
-Use `bun run lock` on the host after manifest changes; there is no container
-lock or `--refresh-lock` step. The isolated Linux installation lives at
-`/monorepo-python-build-cache/web-packages/workspace`, accessible at the same
-path in every service. Its OS lock serializes projection, install, and web link
-publication. Absolute links expose web's isolated dependencies through its
-existing volume at both mount aliases. Preserve previous hoisted directories as
-`*.before-workspace-*` backups. Omit workspace lifecycle scripts in the cache;
-run web's postinstall from `/app` after publication when present. Do not run
-mobile native patch/build scripts or publish Linux dependencies into host
-mounts. Validate standalone and root installs when changing dependency topology;
-absent Git remotes are an explicit standalone release gate, never permission to
-fabricate URLs or SHAs.
+The web devcontainer uses the pinned web Bun runtime and a frozen install
+of the canonical web manifest and lock. Keep this install independent of the
+root workspace, mobile, and package development dependencies. Use `bun run lock`
+from `apps/web` when the web manifest changes. Expose the installed graph at
+both `/app/node_modules` and `/workspace/apps/web/node_modules` through their
+shared Linux volume. Web must see live source and assets from the checked-out
+TypeScript API and map packages, including imports from map-viewer to map-core.
+Serialize the Linux install and link publication across the editor and
+webserver. Preserve existing hoisted directories as `*.before-workspace-*`
+backups during migration. Run web's postinstall from `/app` when present.
+Validate standalone and root installs when changing dependency topology.
+Absent Git remotes are an explicit standalone release gate, never permission
+to fabricate URLs or SHAs.
 
 Workspace discovery uses the standard workspace manifest. Preserve the trailing
 slash in `packages/typescript/*/` so the reserved README is not misidentified as
@@ -828,9 +823,10 @@ versions and matching core overrides; viewer declares its supported core range
 in its manifest. Keep standalone registry locks separate from the live local
 source projections. Publishing still requires explicit user authorization.
 
-Root Bun workspace overrides and the container's full workspace projection own
-local source resolution. Both apps and viewer-to-core must resolve locally
-before any shared dependency fetch. Both local and standalone builds consume
+Root Bun workspace overrides resolve both apps' shared packages on the host.
+The web devcontainer applies its live API and map sources to the frozen web
+dependency graph. Viewer-to-core imports must resolve to the local source.
+Both local and standalone builds consume
 TypeScript source exports, including source type exports. Applications compile
 package code in their normal Vite build; Bun executes it directly. `dist/` is
 ignored and excluded from both map packages. Their explicit `build` scripts

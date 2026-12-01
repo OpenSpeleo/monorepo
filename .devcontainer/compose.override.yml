@@ -76,6 +76,7 @@ x-monorepo-python-environment: &monorepo_python_environment
   GIT_CONFIG_VALUE_19: /workspace/packages/python/stalagmight_lib
   # Shells start in /workspace; the shared entrypoint imports compose from /app.
   PYTHONPATH: "/workspace/packages/python/openspeleo_core/src_python:\
+    /workspace/packages/python/cave-closure/src_python:\
     /workspace/packages/python/mnemo_lib:\
     /workspace/packages/python/compass_lib:\
     /workspace/packages/python/openspeleo_lib:\
@@ -87,6 +88,8 @@ x-monorepo-python-environment: &monorepo_python_environment
 
 x-monorepo-web-environment: &monorepo_web_environment
   <<: *monorepo_python_environment
+  # Resolve live TypeScript imports against web's Linux dependencies.
+  NODE_OPTIONS: "--preserve-symlinks"
   DJANGO_EMAIL_HOST: mailpit
   AWS_S3_ENDPOINT_URL: http://rustfs:9000
   AWS_S3_BROWSER_ENDPOINT_URL: http://localhost:9000
