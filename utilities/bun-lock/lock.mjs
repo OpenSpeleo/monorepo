@@ -23,10 +23,6 @@ const integration = root === realpathSync(fileURLToPath(new URL('../../', import
 const upgrade = args.includes('--upgrade');
 const inputs = new Map(['package.json', '.bun-version', 'bunfig.toml', '.npmrc', 'bun.lock']
     .map((name) => [name, existsSync(join(root, name)) ? readFileSync(join(root, name)) : null]));
-const version = inputs.get('.bun-version')?.toString().trim();
-if (!version || process.versions.bun !== version) {
-    throw new Error(`bun run lock requires Bun ${version || 'from .bun-version'}; running ${process.versions.bun ?? 'without Bun'}.`);
-}
 const manifest = JSON.parse(inputs.get('package.json')?.toString() ?? '{}');
 if (!inputs.get('package.json')) throw new Error('Run this command from a package directory.');
 if ((!integration && manifest.workspaces) || manifest.patchedDependencies || existsSync(join(root, 'bun.lockb'))) {

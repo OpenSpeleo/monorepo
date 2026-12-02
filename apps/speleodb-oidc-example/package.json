@@ -2,10 +2,6 @@
   "name": "speleodb-oidc-example",
   "private": true,
   "type": "module",
-  "packageManager": "bun@1.4.2",
-  "engines": {
-    "bun": "1.4.2"
-  },
   "scripts": {
     "dev": "vite --configLoader runner",
     "build": "tsc --noEmit && vite build --configLoader native"

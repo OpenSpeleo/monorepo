@@ -31,8 +31,8 @@ bounds, overrides, and pinned Git SHAs still apply. Upgrade mode ignores cached
 registry metadata; it does not use `bun update --latest` or edit dependency
 ranges.
 
-The command requires the package's exact `.bun-version`. It stages
-`package.json`, `bunfig.toml`, `.bun-version`, optional `.npmrc`, and the
+The command uses the running Bun executable without checking its version. It
+stages `package.json`, `bunfig.toml`, `.bun-version`, optional `.npmrc`, and the
 existing `bun.lock` (except in upgrade mode). Bun runs with `--lockfile-only`
 and `--ignore-scripts`, so no application dependencies are installed and no
 lifecycle scripts run. Resolution can access the network and shared Bun cache.
@@ -95,19 +95,19 @@ arguments are errors; no arbitrary resolver flags are forwarded.
 
 ## Verification
 
-Validate changes with disposable nested-workspace fixtures and real pinned Bun:
-parent and installed-tree sentinels must remain unchanged on successful
-resolution and failure. A local registry with two releases proves ordinary
-locking retains satisfied versions while upgrade mode refreshes both direct and
-transitive versions without crossing manifest bounds or changing manifests. Also
-exercise missing locks, configuration forwarding, invalid arguments, runtime
-mismatch, unsafe temporary roots, and edits during resolution. Exercise the root
-and five child package-script entrypoints separately. Root fixtures must prove
-web is included, API and map dependencies resolve locally, child locks and
-installed trees are untouched, and the result passes native `bun ci` against the
-same canonical manifests. Repeat root and app native installs, root lock-only
-and refresh commands, and child standalone lock commands; assert byte-stable
-root locks after normalization, unchanged child locks/manifests, and unchanged
+Validate changes with disposable nested-workspace fixtures and real Bun: parent
+and installed-tree sentinels must remain unchanged on successful resolution and
+failure. A local registry with two releases proves ordinary locking retains
+satisfied versions while upgrade mode refreshes both direct and transitive
+versions without crossing manifest bounds or changing manifests. Also exercise
+missing locks, configuration forwarding, invalid arguments, runtime selection,
+unsafe temporary roots, and edits during resolution. Exercise the root and five
+child package-script entrypoints separately. Root fixtures must prove web is
+included, API and map dependencies resolve locally, child locks and installed
+trees are untouched, and the result passes native `bun ci` against the same
+canonical manifests. Repeat root and app native installs, root lock-only and
+refresh commands, and child standalone lock commands; assert byte-stable root
+locks after normalization, unchanged child locks/manifests, and unchanged
 third-party resolutions. Web launcher tests belong to the web frontend suite and
 run in its existing container.
 

@@ -10,7 +10,7 @@
     "packages/typescript/*/"
   ],
   "engines": {
-    "bun": "1.4.2"
+    "bun": "1.4.5"
   },
   "overrides": {
     "@speleodb/api": "workspace:*",
@@ -18,7 +18,6 @@
     "@speleodb/map-viewer": "workspace:*",
     "maplibre-gl": "https://github.com/DEKHTIARJonathan/maplibre-gl-js/archive/0566606682dc786d56e37214199901407fa51d89.tar.gz"
   },
-  "packageManager": "bun@1.4.2",
   "trustedDependencies": [
     "@sentry/capacitor",
     "esbuild",
